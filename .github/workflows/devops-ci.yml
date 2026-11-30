@@ -1,0 +1,69 @@
+name: LogiTrack DevSecOps CI Pipeline
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  security-and-code-quality:
+    name: Calidad Python, Pruebas Unitarias y Escaneo de Secretos
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Escaneo preventivo de credenciales expuestas (DevSecOps)
+        run: |
+          echo "Buscando posibles llaves AWS o privadas expuestas..."
+          if grep -rnE "(AKIA[0-9A-Z]{16}|BEGIN RSA PRIVATE KEY|aws_secret_access_key\s*=)" app/ terraform/; then
+            echo "ERROR: Se detectaron posibles credenciales hardcodeadas."
+            exit 1
+          fi
+          echo "OK: Cero secretos expuestos en el código."
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias de la API
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r app/requirements.txt
+
+      - name: Análisis estático de código (Flake8 PEP 8)
+        run: |
+          flake8 app/ --max-line-length=100
+
+      - name: Ejecutar pruebas unitarias automatizadas (Pytest)
+        run: |
+          PYTHONPATH=app pytest app/ -v
+
+  terraform-iac-validation:
+    name: Validación de Infraestructura como Código (Terraform)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Terraform 1.6+
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.6.6"
+          terraform_wrapper: false
+
+      - name: Verificar formato de archivos Terraform (terraform fmt)
+        working-directory: ./terraform
+        run: terraform fmt -check -recursive
+
+      - name: Inicializar Terraform sin backend remoto
+        working-directory: ./terraform
+        run: terraform init -backend=false
+
+      - name: Validar sintaxis y configuración de módulos (terraform validate)
+        working-directory: ./terraform
+        run: terraform validate

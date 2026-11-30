@@ -1,0 +1,37 @@
+# Terraform (evita subir estado con datos sensibles o binarios pesados)
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Llaves y credenciales AWS / SSH
+*.pem
+*.ppk
+*.key
+.env
+.env.*
+credentials
+aws_credentials*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Sistema Operativo / IDE
+.DS_Store
+Thumbs.db
+.vscode/

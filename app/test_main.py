@@ -44,3 +44,4 @@ def test_lifecycle_incident():
     updated = patch_res.json()
     assert updated["estado"] == "Resuelta"
     assert len(updated["bitacora"]) == 2
+    

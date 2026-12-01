@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "Región de despliegue en AWS"
   type        = string
-  default     = "us-east-1"
+  default     = "us-east-2"
 }
 
 variable "environment" {

@@ -178,8 +178,7 @@ def update_incident_status(incident_id: str, payload: IncidentStatusUpdate):
     incident.estado = payload.estado
     incident.bitacora.append(
         f"[{now_iso}] Cambio {estado_anterior} -> "
-        "{payload.estado.value}: {payload.comentario_auditoria}"
+        f"{payload.estado.value}: {payload.comentario_auditoria}"
     )
     logger.info(f"Incidencia {incident_id} actualizada a {payload.estado.value}")
     return incident
-    

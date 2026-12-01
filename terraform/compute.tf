@@ -1,15 +1,7 @@
-data "aws_ami" "amazon_linux_2023" {
-  most_recent = true
-  owners      = ["amazon"]
 
-  filter {
-    name   = "name"
-    values = ["al2023-ami-2023.*-x86_64"]
-  }
-}
 
 resource "aws_instance" "api_server" {
-  ami                    = data.aws_ami.amazon_linux_2023.id
+  ami                    = "ami-07c7e8b60dec8165c"
   instance_type          = var.instance_type
   subnet_id              = aws_subnet.public.id
   vpc_security_group_ids = [aws_security_group.api_sg.id]

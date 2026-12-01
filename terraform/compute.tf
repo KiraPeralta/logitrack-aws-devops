@@ -1,5 +1,3 @@
-
-
 resource "aws_instance" "api_server" {
   ami                    = "ami-07c7e8b60dec8165c"
   instance_type          = var.instance_type
@@ -23,14 +21,14 @@ resource "aws_instance" "api_server" {
               #!/bin/bash
               set -e
               dnf update -y
-              dnf install -y git python3.11 python3.11-pip nginx
+              dnf install -y git python3 python3-pip nginx
 
               mkdir -p /opt/logitrack
               git clone ${var.github_repo_url} /opt/logitrack
 
               cd /opt/logitrack/app
-              python3.11 -m pip install --upgrade pip
-              python3.11 -m pip install -r requirements.txt
+              python3 -m pip install --upgrade pip
+              python3 -m pip install -r requirements.txt
 
               cat <<SERVICE > /etc/systemd/system/logitrack.service
               [Unit]
@@ -45,7 +43,7 @@ resource "aws_instance" "api_server" {
               Environment="LOG_GROUP_NAME=/aws/ec2/${var.project_name}-api"
               Environment="ENABLE_SSM=true"
               Environment="ENABLE_CLOUDWATCH=true"
-              ExecStart=/usr/bin/python3.11 -m uvicorn main:app --host 0.0.0.0 --port 8000
+              ExecStart=/usr/bin/python3 -m uvicorn main:app --host 0.0.0.0 --port 8000
               Restart=always
 
               [Install]
